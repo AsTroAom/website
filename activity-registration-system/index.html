@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>活动报名系统 - 功能演示</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+        }
+
+        .nav {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            flex-wrap: wrap;
+        }
+
+        .nav button {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .nav button:hover {
+            background: #e9ecef;
+        }
+
+        .nav button.active {
+            background: white;
+            border-bottom-color: #667eea;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .content {
+            padding: 30px;
+            min-height: 500px;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #495057;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+            margin-right: 10px;
+            margin-top: 10px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-approved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: 40px;
+            margin-bottom: 30px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 0;
+            bottom: -30px;
+            width: 2px;
+            background: #e9ecef;
+        }
+
+        .timeline-item:last-child::before {
+            display: none;
+        }
+
+        .timeline-marker {
+            position: absolute;
+            left: 0;
+            top: 5px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #e9ecef;
+            border: 3px solid white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .timeline-item.active .timeline-marker {
+            background: #667eea;
+            color: white;
+        }
+
+        .timeline-item.past .timeline-marker {
+            background: #28a745;
+            color: white;
+        }
+
+        .timeline-content {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+        }
+
+        .timeline-content h4 {
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .timeline-time {
+            color: #6c757d;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .current-badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .list-item {
+            padding: 15px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .list-item:last-child {
+            border-bottom: none;
+        }
+
+        .list-item:hover {
+            background: #f8f9fa;
+        }
+
+        .warning {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            color: #856404;
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .tabs button {
+            padding: 12px 20px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 14px;
+            border-bottom: 3px solid transparent;
+            margin-right: 10px;
+        }
+
+        .tabs button.active {
+            border-bottom-color: #667eea;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .info-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+        }
+
+        .info-item strong {
+            color: #667eea;
+            display: block;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 活动报名系统</h1>
+            <p>社团管理 | 活动组织 | 审核系统 - 功能演示</p>
+        </div>
+
+        <div class="nav">
+            <button class="active" onclick="showSection('club')">社团事宜</button>
+            <button onclick="showSection('activity')">活动事宜</button>
+            <button onclick="showSection('review')">审核状态</button>
+            <button onclick="showSection('timeline')">活动时间轴</button>
+        </div>
+
+        <div class="content">
+            <!-- 社团事宜 -->
+            <div id="club" class="section active">
+                <div class="tabs">
+                    <button class="active" onclick="showClubTab('register')">社团报名</button>
+                    <button onclick="showClubTab('switch')">社团轮换</button>
+                    <button onclick="showClubTab('create')">社团创建</button>
+                </div>
+
+                <!-- 社团报名 -->
+                <div id="club-register" class="club-tab">
+                    <div class="card">
+                        <h3>📝 社团报名</h3>
+                        <div class="form-group">
+                            <label>选择社团：</label>
+                            <select>
+                                <option>请选择</option>
+                                <option>摄影社 (15/20)</option>
+                                <option>音乐社 (18/25)</option>
+                                <option>舞蹈社 (12/15)</option>
+                                <option>编程社 (20/30)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>申请原因：</label>
+                            <textarea placeholder="请说明申请原因...">我对摄影很感兴趣，希望能学习更多摄影技巧，并参与社团活动。</textarea>
+                        </div>
+                        <button class="btn btn-primary">提交报名</button>
+                    </div>
+
+                    <div class="card">
+                        <h3>当前状态</h3>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <strong>当前社团：</strong>
+                                摄影社
+                            </div>
+                            <div class="info-item">
+                                <strong>状态：</strong>
+                                <span class="status-badge status-approved">已通过</span>
+                            </div>
+                            <div class="info-item">
+                                <strong>加入时间：</strong>
+                                2024-01-15
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 社团轮换 -->
+                <div id="club-switch" class="club-tab" style="display: none;">
+                    <div class="card">
+                        <h3>🔄 社团轮换</h3>
+                        <div class="warning">
+                            ⚠️ 当前不在轮换时间窗口内（周日17:00 - 周四21:50）
+                        </div>
+                        <div class="form-group">
+                            <label>当前社团：</label>
+                            <input type="text" value="摄影社" disabled>
+                        </div>
+                        <div class="form-group">
+                            <label>选择目标社团：</label>
+                            <select disabled>
+                                <option>请选择</option>
+                                <option>音乐社 (18/25)</option>
+                                <option>舞蹈社 (12/15)</option>
+                                <option>编程社 (20/30)</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" disabled>提交轮换申请</button>
+                    </div>
+                </div>
+
+                <!-- 社团创建 -->
+                <div id="club-create" class="club-tab" style="display: none;">
+                    <div class="card">
+                        <h3>➕ 创建社团</h3>
+                        <div class="form-group">
+                            <label>社团名称 *：</label>
+                            <input type="text" placeholder="请输入社团名称" value="书法社">
+                        </div>
+                        <div class="form-group">
+                            <label>社团介绍：</label>
+                            <textarea placeholder="请输入社团介绍">传承中华传统文化，学习书法艺术，提升文化素养。</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>活动内容：</label>
+                            <textarea placeholder="请输入活动内容">每周三下午进行书法练习，定期举办书法展览。</textarea>
+                        </div>
+                        <div class="info-grid">
+                            <div class="form-group">
+                                <label>活动地点 *：</label>
+                                <input type="text" value="艺术楼301">
+                            </div>
+                            <div class="form-group">
+                                <label>活动时间：</label>
+                                <input type="text" value="每周三下午3点">
+                            </div>
+                            <div class="form-group">
+                                <label>持续时间（周数）：</label>
+                                <input type="number" value="16">
+                            </div>
+                            <div class="form-group">
+                                <label>人数限制 *：</label>
+                                <input type="number" value="20">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary">创建社团</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 活动事宜 -->
+            <div id="activity" class="section">
+                <div class="tabs">
+                    <button class="active" onclick="showActivityTab('organize')">活动组织</button>
+                    <button onclick="showActivityTab('register')">活动报名</button>
+                </div>
+
+                <!-- 活动组织 -->
+                <div id="activity-organize" class="activity-tab">
+                    <div class="card">
+                        <h3>🎨 活动组织</h3>
+                        <div class="form-group">
+                            <label>活动名称 *：</label>
+                            <input type="text" value="校园艺术节">
+                        </div>
+                        <div class="info-grid">
+                            <div class="form-group">
+                                <label>活动人数 *：</label>
+                                <input type="number" value="50">
+                            </div>
+                            <div class="form-group">
+                                <label>活动时间 *：</label>
+                                <input type="datetime-local" value="2024-03-15T14:00">
+                            </div>
+                            <div class="form-group">
+                                <label>活动地点 *：</label>
+                                <input type="text" value="学校大礼堂">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>活动简要描述：</label>
+                            <textarea>展示学生艺术作品，包括绘画、摄影、书法等多种形式。</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>活动流程：</label>
+                            <textarea>1. 开幕式（14:00-14:30）
+2. 作品展示（14:30-16:00）
+3. 互动体验（16:00-17:00）
+4. 颁奖仪式（17:00-17:30）</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>活动需求：</label>
+                            <textarea>需要展架20个，音响设备1套，志愿者10名</textarea>
+                        </div>
+                        <button class="btn btn-primary">创建活动</button>
+                    </div>
+                </div>
+
+                <!-- 活动报名 -->
+                <div id="activity-register" class="activity-tab" style="display: none;">
+                    <div class="card">
+                        <h3>✍️ 活动报名</h3>
+                        <div class="form-group">
+                            <label>选择活动：</label>
+                            <select>
+                                <option>请选择</option>
+                                <option>校园艺术节 - 2024-03-15 14:00</option>
+                                <option>摄影比赛 - 2024-03-20 10:00</option>
+                                <option>音乐节 - 2024-03-25 19:00</option>
+                            </select>
+                        </div>
+                        <div class="info-grid">
+                            <div class="form-group">
+                                <label>姓名：</label>
+                                <input type="text" value="张三" disabled>
+                            </div>
+                            <div class="form-group">
+                                <label>班级：</label>
+                                <input type="text" value="高一(1)班" disabled>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>申请原因：</label>
+                            <textarea placeholder="请说明申请原因...">我对艺术节很感兴趣，希望能参与其中，展示我的作品。</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>联系方式：</label>
+                            <input type="text" placeholder="请输入联系方式" value="13800138000">
+                        </div>
+                        <button class="btn btn-primary">提交报名</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 审核状态 -->
+            <div id="review" class="section">
+                <div class="tabs">
+                    <button class="active" onclick="showReviewTab('club')">社团审核</button>
+                    <button onclick="showReviewTab('activity')">活动审核</button>
+                    <button onclick="showReviewTab('registration')">报名审核</button>
+                </div>
+
+                <!-- 社团审核 -->
+                <div id="review-club" class="review-tab">
+                    <div class="card">
+                        <h3>📋 社团创建审核</h3>
+                        <div class="list-item">
+                            <div>
+                                <strong>书法社</strong>
+                                <span class="status-badge status-pending">待审核</span>
+                                <div style="margin-top: 5px; color: #6c757d; font-size: 14px;">
+                                    申请人：李四 | 申请时间：2024-01-20
+                                </div>
+                            </div>
+                            <div>
+                                <button class="btn btn-success">通过</button>
+                                <button class="btn btn-danger">拒绝</button>
+                            </div>
+                        </div>
+                        <div class="list-item">
+                            <div>
+                                <strong>编程社</strong>
+                                <span class="status-badge status-approved">已通过</span>
+                                <div style="margin-top: 5px; color: #6c757d; font-size: 14px;">
+                                    申请人：王五 | 审核时间：2024-01-18
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>我的社团审核状态</h3>
+                        <div class="info-item">
+                            <strong>社团名称：</strong>书法社
+                            <span class="status-badge status-pending">待审核</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 活动审核 -->
+                <div id="review-activity" class="review-tab" style="display: none;">
+                    <div class="card">
+                        <h3>📋 活动创建审核</h3>
+                        <div class="list-item">
+                            <div>
+                                <strong>校园艺术节</strong>
+                                <span class="status-badge status-pending">待审核</span>
+                                <div style="margin-top: 5px; color: #6c757d; font-size: 14px;">
+                                    组织者：张三 | 活动时间：2024-03-15 14:00
+                                </div>
+                            </div>
+                            <div>
+                                <button class="btn btn-success">通过</button>
+                                <button class="btn btn-danger">拒绝</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>我的活动审核状态</h3>
+                        <div class="info-item">
+                            <strong>活动名称：</strong>校园艺术节
+                            <span class="status-badge status-pending">待审核</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 报名审核 -->
+                <div id="review-registration" class="review-tab" style="display: none;">
+                    <div class="card">
+                        <h3>📋 活动报名审核</h3>
+                        <div class="list-item">
+                            <div>
+                                <strong>校园艺术节</strong>
+                                <span class="status-badge status-pending">待审核</span>
+                                <div style="margin-top: 5px; color: #6c757d; font-size: 14px;">
+                                    报名人：赵六 (高一2班) | 联系方式：13900139000
+                                </div>
+                                <div style="margin-top: 5px; color: #495057;">
+                                    申请原因：我对艺术节很感兴趣...
+                                </div>
+                            </div>
+                            <div>
+                                <button class="btn btn-success">通过</button>
+                                <button class="btn btn-danger">拒绝</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>我的报名状态</h3>
+                        <div class="info-item">
+                            <strong>活动名称：</strong>校园艺术节
+                            <span class="status-badge status-pending">待审核</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 活动时间轴 -->
+            <div id="timeline" class="section">
+                <div class="card">
+                    <h3>⏱️ 活动阶段时间轴</h3>
+                    <div class="info-grid" style="margin-bottom: 30px;">
+                        <div class="info-item">
+                            <strong>活动名称：</strong>校园艺术节
+                        </div>
+                        <div class="info-item">
+                            <strong>活动时间：</strong>2024-03-15 14:00
+                        </div>
+                        <div class="info-item">
+                            <strong>活动地点：</strong>学校大礼堂
+                        </div>
+                        <div class="info-item">
+                            <strong>活动人数：</strong>50人
+                        </div>
+                    </div>
+
+                    <div class="timeline">
+                        <div class="timeline-item past">
+                            <div class="timeline-marker">✓</div>
+                            <div class="timeline-content">
+                                <h4>活动准备</h4>
+                                <div class="timeline-time">2024-03-01 00:00 - 2024-03-14 23:59</div>
+                                <p>准备展架、音响设备，招募志愿者</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item active">
+                            <div class="timeline-marker">●</div>
+                            <div class="timeline-content">
+                                <h4>活动开始</h4>
+                                <div class="timeline-time">2024-03-15 14:00 - 2024-03-15 17:30</div>
+                                <p>开幕式、作品展示、互动体验、颁奖仪式</p>
+                                <span class="current-badge">当前进行中</span>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-marker">○</div>
+                            <div class="timeline-content">
+                                <h4>活动结束后</h4>
+                                <div class="timeline-time">2024-03-16 00:00 - 2024-03-20 23:59</div>
+                                <p>作品整理、总结报告、照片归档</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-marker">○</div>
+                            <div class="timeline-content">
+                                <h4>作品提交</h4>
+                                <div class="timeline-time">2024-03-21 00:00 - 2024-03-25 23:59</div>
+                                <p>参与者提交活动作品和感想</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showSection(section) {
+            // 隐藏所有section
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            // 显示选中的section
+            document.getElementById(section).classList.add('active');
+            
+            // 更新导航按钮状态
+            document.querySelectorAll('.nav button').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function showClubTab(tab) {
+            document.querySelectorAll('.club-tab').forEach(t => t.style.display = 'none');
+            document.getElementById('club-' + tab).style.display = 'block';
+            
+            document.querySelectorAll('#club .tabs button').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function showActivityTab(tab) {
+            document.querySelectorAll('.activity-tab').forEach(t => t.style.display = 'none');
+            document.getElementById('activity-' + tab).style.display = 'block';
+            
+            document.querySelectorAll('#activity .tabs button').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function showReviewTab(tab) {
+            document.querySelectorAll('.review-tab').forEach(t => t.style.display = 'none');
+            document.getElementById('review-' + tab).style.display = 'block';
+            
+            document.querySelectorAll('#review .tabs button').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // 模拟按钮点击效果
+        document.querySelectorAll('.btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const message = document.createElement('div');
+                message.className = 'message success';
+                message.textContent = '操作成功！（演示模式）';
+                this.parentElement.insertBefore(message, this);
+                setTimeout(() => message.remove(), 3000);
+            });
+        });
+    </script>
+</body>
+</html>
